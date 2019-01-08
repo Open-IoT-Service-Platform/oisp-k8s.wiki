@@ -45,6 +45,8 @@ The dashboard is not exposed to the internet, but it might not always be practic
 $ kubectl proxy                                                                     
 Starting to serve on 127.0.0.1:8001
 ```
+Alternatively, you can run `make proxy`, which also exposes OISP components which are running at the time the command is given. This is useful for debugging, but keep in mind that you might need to restart the proxy when pods are recreated.
+
 The dashboard should be accessible on [http://localhost:8001/api/v1/namespaces/kube-system/services/https:kubernetes-dashboard:/proxy/#!/login](http://localhost:8001/api/v1/namespaces/kube-system/services/https:kubernetes-dashboard:/proxy/#!/login)
 
 ### Dashboard authentication
@@ -87,6 +89,13 @@ Then, you will need to edit the `values.yaml` file to update docker details. By 
 
 If you have a domain and want to expose the platform to the internet, also edit `templates/frontend.yaml` and `templates/websocket-server.yaml` to update domain names for the ingress.
 
+## Deploying via Makefile
+Export `DOCKERUSER` and `DOCKERPASS` environment variables to access oisp or your own Docker repo. Afterwards, run `make deploy-oisp` or `make deploy-oisp-test`. 
+
+You can remove your deployment by running `make undeploy-oisp`
+
+## Deploying manually with HELM
+
 cd to the repo root directory, and run the following:
 ```
 $ helm install . --name oisp --set imageCredentials.username=$DOCKERUSERNAME --set imageCredentials.password=$DOCKERPASSWORD --namespace oisp
@@ -110,7 +119,8 @@ If you have an ingress configured, you can visit the URL to see whether the OISP
 
 Otherwise you can run `make open-shell` to get a terminal to an Ubuntu container, which contains some tools which are helpful for debugging. From there you should be able to access other components. This command also takes a `DEPLOYMENT` parameter, which you can use to open a shell to a random pod in another deployment.
 
-You can run `make test` to run E2E on the debugger container, to which you can also provide some extra parameters, described in `make help`. Most of the tests should pass, the functionality related to emails is known not to work as of Oct 31, 2018. 
+You can run `make test` to run E2E on the debugger container, to which you can also provide some extra parameters, described in `make help`. For all tests to pass, you need to deploy oisp by running `make deploy-oisp-test`, which deploys the platform and creates ethereal e-mail accounts for testing.
+
 
 ## Load testing with locust
 
